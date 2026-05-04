@@ -1,0 +1,245 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* Digital View Styling */
+    .report-card {
+        background: var(--glass-card);
+        border: 1px solid var(--glass-border);
+        border-radius: 28px;
+        color: #f1f5f9;
+        overflow: hidden;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.1));
+        padding: 3rem 2rem;
+        border-bottom: 1px solid var(--glass-border);
+    }
+
+    .table-custom {
+        color: #cbd5e1 !important;
+        border-color: var(--glass-border) !important;
+    }
+
+    .table-custom th {
+        background: rgba(255, 255, 255, 0.03) !important;
+        color: var(--accent-glow) !important;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-color: var(--glass-border) !important;
+    }
+
+    .table-custom td {
+        border-color: var(--glass-border) !important;
+        vertical-align: middle;
+    }
+
+    .report-section-title {
+        font-weight: 700;
+        color: #fff;
+        margin: 2.5rem 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .report-section-title::after {
+        content: "";
+        flex-grow: 1;
+        height: 1px;
+        background: var(--glass-border);
+    }
+
+    /* Print Logic - The magic happens here */
+    @media print {
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+
+        body {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        .navbar,
+        .no-print,
+        .btn-upgrade,
+        .btn-dark {
+            display: none !important;
+        }
+
+        .main-container {
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .report-card {
+            background: #fff !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #000 !important;
+        }
+
+        .report-header {
+            background: #f8fafc !important;
+            border-bottom: 2px solid #000 !important;
+            padding: 20px 0 !important;
+            text-align: center;
+        }
+
+        .table-custom {
+            color: #000 !important;
+            border-collapse: collapse !important;
+            width: 100% !important;
+        }
+
+        .table-custom th {
+            background: #f1f5f9 !important;
+            color: #000 !important;
+            border: 1px solid #000 !important;
+        }
+
+        .table-custom td {
+            border: 1px solid #000 !important;
+            color: #000 !important;
+        }
+
+        .report-section-title {
+            color: #000 !important;
+        }
+
+        .report-section-title::after {
+            background: #000 !important;
+        }
+
+        .text-soft {
+            color: #475569 !important;
+        }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-5 no-print fade-in">
+    <div>
+        <h2 class="fw-bold mb-1">Performance Analytics</h2>
+        <p class="text-secondary small">Export your productivity data for offline review.</p>
+    </div>
+
+    <button onclick="window.print()" class="btn-upgrade px-4">
+        <i class="bi bi-file-earmark-pdf-fill me-2"></i> Export Report
+    </button>
+</div>
+
+<div class="report-card fade-in" id="reportArea">
+    <!-- Header -->
+    <div class="report-header text-center">
+        <h1 class="fw-bold text-white mb-2">StudyMate Intelligence Report</h1>
+        <p class="text-secondary mb-0">System Generated Summary &bull; {% now "d M Y" %}</p>
+    </div>
+
+    <div class="p-4 p-md-5">
+        <!-- Identity -->
+        <h5 class="report-section-title"><i class="bi bi-person-badge"></i> Operator Identity</h5>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <tr>
+                    <th width="30%">Full Name</th>
+                    <td>{{ user.first_name|default:user.username }}</td>
+                </tr>
+                <tr>
+                    <th>Username</th>
+                    <td>@{{ user.username }}</td>
+                </tr>
+                <tr>
+                    <th>Email Address</th>
+                    <td>{{ user.email }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Metrics -->
+        <h5 class="report-section-title"><i class="bi bi-cpu"></i> System Metrics</h5>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0 text-center">
+                <thead>
+                    <tr>
+                        <th>Total Objectives</th>
+                        <th>Resolved</th>
+                        <th>Hours Logged</th>
+                        <th>Current Streak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">{{ total_tasks }}</td>
+                        <td class="text-success">{{ completed_tasks }}</td>
+                        <td class="text-info">{{ study_hours }}h</td>
+                        <td class="text-warning">{{ current_streak }} Days</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sessions -->
+        <h5 class="report-section-title"><i class="bi bi-clock-history"></i> Recent Deployment Logs</h5>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Module Type</th>
+                        <th>Duration</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td class="fw-semibold">{{ session.session_type }}</td>
+                        <td>{{ session.duration_minutes }} min</td>
+                        <td class="small">{{ session.created_at|date:"d M Y, h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center opacity-50">No logs found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notes -->
+        <h5 class="report-section-title"><i class="bi bi-journal-text"></i> Documentation Index</h5>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Title</th>
+                        <th>Date Committed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for note in notes %}
+                    <tr>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-info">{{ note.subject }}</span></td>
+                        <td class="fw-semibold">{{ note.title }}</td>
+                        <td class="small">{{ note.created_at|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center opacity-50">No documentation found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-5 pt-4 border-top border-secondary border-opacity-10">
+            <p class="small text-secondary mb-0">End of Report &bull; Verified by StudyMate System Architecture</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

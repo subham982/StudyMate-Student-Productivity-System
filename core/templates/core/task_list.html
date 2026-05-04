@@ -1,0 +1,167 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .task-row {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 1.25rem;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .task-row:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(56, 189, 248, 0.3);
+        transform: translateX(5px);
+    }
+
+    .task-row.completed {
+        opacity: 0.6;
+        background: rgba(15, 23, 42, 0.2);
+    }
+
+    /* Glow Priority System */
+    .priority-indicator {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    .p-high {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .p-medium {
+        background: rgba(56, 189, 248, 0.15);
+        color: var(--accent-glow);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .p-low {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .task-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #fff;
+        margin: 0.5rem 0;
+    }
+
+    .task-desc {
+        color: var(--text-dim);
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    /* Action Buttons */
+    .action-pill {
+        border-radius: 10px;
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-done {
+        background: rgba(56, 189, 248, 0.1);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        color: var(--accent-glow);
+    }
+
+    .btn-done:hover {
+        background: var(--accent-glow);
+        color: var(--bg-deep);
+    }
+
+    .btn-del {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #f87171;
+    }
+
+    .btn-del:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-5">
+    <div>
+        <h2 class="fw-bold mb-1">Objective Log</h2>
+        <p class="text-secondary small">Active task tracking and deployment management.</p>
+    </div>
+
+    <a href="{% url 'add_task' %}" class="btn-upgrade text-decoration-none">
+        <i class="bi bi-plus-circle-fill me-2"></i> Deploy New Task
+    </a>
+</div>
+
+<div class="app-card">
+    {% if tasks %}
+    {% for task in tasks %}
+    <div class="task-row {% if task.is_completed %}completed{% endif %}">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <!-- Priority Badge -->
+                <span class="priority-indicator 
+                        {% if task.priority == 'High' %}p-high
+                        {% elif task.priority == 'Medium' %}p-medium
+                        {% else %}p-low{% endif %}">
+                    <i class="bi bi-broadcast me-1"></i> {{ task.priority }} Priority
+                </span>
+
+                <h5 class="task-title {% if task.is_completed %}text-decoration-line-through opacity-50{% endif %}">
+                    {{ task.title }}
+                </h5>
+
+                <p class="task-desc mb-2">{{ task.description }}</p>
+
+                {% if task.due_date %}
+                <div class="d-flex align-items-center gap-2 small text-secondary">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Deadline: {{ task.due_date|date:"d M Y" }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <div class="d-flex flex-md-column gap-2 justify-content-end align-items-md-end">
+                    <a href="{% url 'complete_task' task.id %}" class="action-pill btn-done text-decoration-none">
+                        {% if task.is_completed %}
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reopen
+                        {% else %}
+                        <i class="bi bi-check2-all me-1"></i> Mark Done
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'delete_task' task.id %}" class="action-pill btn-del text-decoration-none">
+                        <i class="bi bi-trash3 me-1"></i> Terminate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-check-circle fs-1 text-secondary opacity-25 mb-3 d-block"></i>
+        <h5 class="text-secondary">All Systems Clear</h5>
+        <p class="small text-muted mb-4">No active objectives found in the queue.</p>
+        <a href="{% url 'add_task' %}" class="btn-outline-custom text-decoration-none">
+            Initialize First Task
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .editor-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .form-label-custom {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--accent-purple);
+        margin-bottom: 0.8rem;
+        display: block;
+    }
+
+    /* Seamless Inputs */
+    .edit-input {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--glass-border);
+        border-radius: 0;
+        color: #fff;
+        font-size: 1.2rem;
+        padding: 12px 0;
+        transition: all 0.3s ease;
+    }
+
+    .edit-input:focus {
+        background: transparent;
+        border-color: var(--accent-glow);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    /* Main Editor Area */
+    .content-editor {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        color: #cbd5e1;
+        padding: 1.5rem;
+        font-family: 'Inter', sans-serif;
+        line-height: 1.6;
+        transition: border-color 0.3s ease;
+    }
+
+    .content-editor:focus {
+        background: rgba(15, 23, 42, 0.6);
+        border-color: var(--accent-glow);
+        box-shadow: 0 0 25px rgba(56, 189, 248, 0.05);
+        outline: none;
+        color: #fff;
+    }
+
+    .status-pill {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--accent-glow);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+</style>
+
+<div class="editor-wrapper fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Documentation</h2>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-pill"><i class="bi bi-pencil-square me-1"></i> Mode: Edit</span>
+                <small class="text-secondary opacity-75">Modify your existing study materials</small>
+            </div>
+        </div>
+        <a href="{% url 'note_list' %}" class="btn-outline-custom text-decoration-none py-2 px-3">
+            <i class="bi bi-arrow-left me-1"></i> Return
+        </a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="app-card">
+            <div class="row g-4">
+                <!-- Subject & Title -->
+                <div class="col-md-4">
+                    <label class="form-label-custom">Subject Hash</label>
+                    <input type="text" name="subject" class="form-control edit-input" 
+                           value="{{ note.subject }}" required>
+                </div>
+                
+                <div class="col-md-8">
+                    <label class="form-label-custom">Note Title</label>
+                    <input type="text" name="title" class="form-control edit-input" 
+                           value="{{ note.title }}" required>
+                </div>
+
+                <!-- Text Body -->
+                <div class="col-12">
+                    <label class="form-label-custom">Main Content</label>
+                    <textarea name="content" class="form-control content-editor" rows="12" 
+                              required>{{ note.content }}</textarea>
+                </div>
+
+                <!-- Action Footer -->
+                <div class="col-12 mt-4 pt-3 border-top border-secondary border-opacity-10">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-3 flex-grow-1 me-4">
+                            <button type="submit" class="btn-upgrade px-5 py-3">
+                                <i class="bi bi-save2-fill me-2"></i> Push Changes
+                            </button>
+                        </div>
+                        
+                        <!-- Optional Delete Link if your views support it -->
+                        <a href="#" class="text-danger small text-decoration-none opacity-50 hover-opacity-100 transition-all">
+                            <i class="bi bi-trash3 me-1"></i> Delete Permanent
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

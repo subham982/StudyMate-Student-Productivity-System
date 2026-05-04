@@ -1,0 +1,150 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 0;
+    }
+
+    .auth-card {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        width: 100%;
+        max-width: 500px;
+        padding: 3rem;
+        box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .auth-header h3 {
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        background: linear-gradient(135deg, #ffffff 0%, var(--accent-glow) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.2rem;
+        position: relative;
+    }
+
+    .input-field {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 14px 18px;
+        color: #fff;
+        width: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        outline: none;
+    }
+
+    .input-field:focus {
+        border-color: var(--accent-purple);
+        background: rgba(15, 23, 42, 0.9);
+        box-shadow: 0 0 20px rgba(129, 140, 248, 0.15);
+        transform: scale(1.01);
+    }
+
+    .input-field::placeholder {
+        color: #475569;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer {
+        margin-top: 2rem;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--text-dim);
+    }
+
+    .auth-footer a {
+        color: var(--accent-purple);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .auth-footer a:hover {
+        color: var(--accent-glow);
+    }
+
+    /* Input Icon Accents */
+    .field-icon {
+        position: absolute;
+        right: 18px;
+        top: 16px;
+        color: #475569;
+        pointer-events: none;
+    }
+
+    .input-field:focus+.field-icon {
+        color: var(--accent-glow);
+    }
+</style>
+
+<div class="auth-container">
+    <!-- Background Glow Blobs -->
+    <div
+        style="position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(129, 140, 248, 0.08) 0%, transparent 70%); top: 10%; right: 10%; filter: blur(60px); z-index: -1;">
+    </div>
+
+    <div class="auth-card fade-in">
+        <div class="auth-header text-center mb-4">
+            <div class="mb-3">
+                <i class="bi bi-person-plus-fill fs-1"
+                    style="background: linear-gradient(135deg, var(--accent-glow), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            </div>
+            <h3>Initialize Profile</h3>
+            <p class="text-secondary small">Join the StudyMate productivity network</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group-custom">
+                <input type="text" name="first_name" class="input-field" placeholder="Full Name" required>
+                <i class="bi bi-person field-icon"></i>
+            </div>
+
+            <div class="form-group-custom">
+                <input type="text" name="username" class="input-field" placeholder="Username" required>
+                <i class="bi bi-at field-icon"></i>
+            </div>
+
+            <div class="form-group-custom">
+                <input type="email" name="email" class="input-field" placeholder="Email Address" required>
+                <i class="bi bi-envelope field-icon"></i>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <input type="password" name="password" class="input-field" placeholder="Password" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <input type="password" name="confirm_password" class="input-field" placeholder="Confirm"
+                            required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-upgrade w-100 py-3 mt-3">
+                Create Identity <i class="bi bi-arrow-right-short ms-1"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Existing operator? <a href="{% url 'login' %}">Sign In to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

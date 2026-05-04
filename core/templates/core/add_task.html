@@ -1,0 +1,118 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .task-form-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-label-custom {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent-glow);
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    /* Glassmorphic Select and Inputs */
+    .task-input {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        color: #fff;
+        padding: 12px 16px;
+        transition: all 0.3s ease;
+    }
+
+    .task-input:focus {
+        background: rgba(15, 23, 42, 0.85);
+        border-color: var(--accent-glow);
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+        color: #fff;
+        outline: none;
+    }
+
+    /* Custom styling for the Date picker icon in dark mode */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+        cursor: pointer;
+    }
+
+    select.task-input option {
+        background: #1e293b;
+        color: #fff;
+    }
+
+    .priority-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+</style>
+
+<div class="task-form-container fade-in">
+    <div class="d-flex align-items-center mb-5">
+        <div class="bg-primary bg-opacity-10 p-3 rounded-4 me-4">
+            <i class="bi bi-clipboard-check-fill fs-2 text-primary"></i>
+        </div>
+        <div>
+            <h2 class="fw-bold mb-0">Initialize Task</h2>
+            <p class="text-secondary mb-0">Define a new objective and set deployment parameters.</p>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="app-card">
+            <div class="row g-4">
+                <!-- Task Title -->
+                <div class="col-12">
+                    <label class="form-label-custom">Task Objective</label>
+                    <input type="text" name="title" class="form-control task-input"
+                        placeholder="e.g., Finalize System Architecture Diagram" required>
+                </div>
+
+                <!-- Description -->
+                <div class="col-12">
+                    <label class="form-label-custom">Deployment Details</label>
+                    <textarea name="description" class="form-control task-input" rows="4"
+                        placeholder="Describe the technical requirements or steps..."></textarea>
+                </div>
+
+                <!-- Metadata Row -->
+                <div class="col-md-6">
+                    <label class="form-label-custom">Priority Level</label>
+                    <select name="priority" class="form-select task-input">
+                        <option value="Low" style="color: #94a3b8;">● Low Priority</option>
+                        <option value="Medium" selected style="color: #38bdf8;">● Medium Priority</option>
+                        <option value="High" style="color: #ef4444;">● High Priority</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-custom">Deadline / Due Date</label>
+                    <input type="date" name="due_date" class="form-control task-input">
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="col-12 mt-5">
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-upgrade flex-grow-1 py-3">
+                            <i class="bi bi-plus-lg me-2"></i> Create Task
+                        </button>
+                        <a href="{% url 'task_list' %}" class="btn-outline-custom py-3 px-4 text-decoration-none">
+                            Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

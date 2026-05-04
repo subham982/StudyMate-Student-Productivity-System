@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .profile-header-card {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        padding: 3rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Glowing Avatar */
+    .avatar-wrapper {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-glow), var(--accent-purple));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+        border: 4px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .avatar-text {
+        font-size: 45px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .user-rank {
+        display: inline-block;
+        padding: 4px 15px;
+        background: rgba(56, 189, 248, 0.1);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 100px;
+        color: var(--accent-glow);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 10px;
+    }
+
+    .stat-box-pro {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-box-pro:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--accent-purple);
+        transform: translateY(-5px);
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #fff;
+    }
+</style>
+
+<div class="fade-in">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-1">Operator Profile</h2>
+        <p class="text-secondary small">System usage statistics and identity parameters.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- User Info Card -->
+            <div class="profile-header-card text-center mb-5">
+                <div class="avatar-wrapper">
+                    <span class="avatar-text">
+                        {{ user.first_name|default:user.username|first|upper }}
+                    </span>
+                </div>
+
+                <h2 class="fw-bold text-white mb-1">
+                    {{ user.first_name|default:user.username }}
+                </h2>
+                <p class="text-secondary mb-2">@{{ user.username }} &bull; {{ user.email }}</p>
+
+                <div class="user-rank">
+                    <i class="bi bi-shield-check me-1"></i> Pro Optimizer
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-box-pro text-center">
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-value text-primary">{{ total_tasks }}</div>
+                        <div class="mt-2 opacity-25 small"><i class="bi bi-layers"></i></div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-box-pro text-center">
+                        <div class="stat-label">Resolved</div>
+                        <div class="stat-value text-success">{{ completed_tasks }}</div>
+                        <div class="mt-2 opacity-25 small"><i class="bi bi-check-all"></i></div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-box-pro text-center">
+                        <div class="stat-label">Hours</div>
+                        <div class="stat-value" style="color: var(--accent-glow);">{{ study_hours }}</div>
+                        <div class="mt-2 opacity-25 small"><i class="bi bi-stopwatch"></i></div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-box-pro text-center">
+                        <div class="stat-label">Streak</div>
+                        <div class="stat-value text-warning">{{ current_streak }}d</div>
+                        <div class="mt-2 opacity-25 small"><i class="bi bi-lightning-charge"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-5 d-flex justify-content-center gap-3">
+                <a href="{% url 'dashboard' %}" class="btn-outline-custom px-4 py-2 text-decoration-none">
+                    <i class="bi bi-grid-1x2 me-2"></i> Dashboard
+                </a>
+                <a href="{% url 'logout' %}" class="btn-outline-danger px-4 py-2 text-decoration-none"
+                    style="border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444;">
+                    <i class="bi bi-box-arrow-right me-2"></i> Terminate Session
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .editor-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .form-label-custom {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent-glow);
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    /* Floating Editor Look */
+    .note-editor {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        color: #e2e8f0;
+        padding: 1.5rem;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.3s ease;
+        resize: none;
+    }
+
+    .note-editor:focus {
+        background: rgba(15, 23, 42, 0.9);
+        border-color: var(--accent-glow);
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+        outline: none;
+    }
+
+    .meta-input {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--glass-border);
+        border-radius: 0;
+        color: #fff;
+        font-size: 1.1rem;
+        padding: 10px 0;
+        transition: border-color 0.3s ease;
+    }
+
+    .meta-input:focus {
+        background: transparent;
+        border-color: var(--accent-glow);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .subject-tag {
+        background: rgba(129, 140, 248, 0.1);
+        border: 1px solid rgba(129, 140, 248, 0.2);
+        border-radius: 8px;
+        color: var(--accent-purple);
+        font-size: 0.8rem;
+        padding: 4px 12px;
+    }
+</style>
+
+<div class="editor-container fade-in">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h2 class="fw-bold mb-0">Create New Note</h2>
+            <p class="text-secondary mb-0">Capture your insights into the digital knowledge base.</p>
+        </div>
+        <i class="bi bi-journal-plus fs-1 text-secondary opacity-25"></i>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="app-card">
+            <div class="row g-4">
+                <!-- Metadata Section -->
+                <div class="col-md-5">
+                    <div class="mb-4">
+                        <label class="form-label-custom">
+                            <i class="bi bi-hash me-1"></i> Subject Area
+                        </label>
+                        <input type="text" name="subject" class="form-control meta-input"
+                            placeholder="e.g. Data Structures" required>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="mb-4">
+                        <label class="form-label-custom">
+                            <i class="bi bi-type me-1"></i> Document Title
+                        </label>
+                        <input type="text" name="title" class="form-control meta-input"
+                            placeholder="The Core Principles of..." required>
+                    </div>
+                </div>
+
+                <!-- Content Section -->
+                <div class="col-12">
+                    <label class="form-label-custom">
+                        <i class="bi bi-text-paragraph me-1"></i> Content Body
+                    </label>
+                    <textarea name="content" class="form-control note-editor" rows="12"
+                        placeholder="Start typing your study notes here..." required></textarea>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-upgrade flex-grow-1 py-3">
+                            <i class="bi bi-cloud-arrow-up-fill me-2"></i> Commit Note to System
+                        </button>
+                        <a href="{% url 'note_list' %}" class="btn-outline-custom py-3 px-4">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

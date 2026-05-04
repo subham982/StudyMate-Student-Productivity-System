@@ -1,0 +1,179 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* Dashboard specific refinements */
+    .stat-card-glass {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card-glass:hover {
+        border-color: var(--accent-glow);
+        transform: translateY(-5px);
+        background: rgba(56, 189, 248, 0.05);
+    }
+
+    .stat-icon {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .action-card {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(129, 140, 248, 0.1));
+        border: 1px dashed rgba(56, 189, 248, 0.3);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+
+<div class="mb-5">
+    <h2 class="fw-bold" style="letter-spacing: -1px;">
+        Welcome back, <span style="color: var(--accent-glow);">{{ user.first_name|default:user.username }}</span> 👋
+    </h2>
+    <p class="text-secondary">Systems online. Here is your current learning progress.</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="stat-card-glass">
+            <i class="bi bi-list-task stat-icon text-primary"></i>
+            <h6 class="text-secondary small text-uppercase fw-bold">Total Tasks</h6>
+            <h2 class="fw-bold mb-0">{{ total_tasks }}</h2>
+            <div class="mt-2 small opacity-50">Database Entries</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-glass">
+            <i class="bi bi-hourglass-split stat-icon text-success"></i>
+            <h6 class="text-secondary small text-uppercase fw-bold">Study Hours</h6>
+            <h2 class="fw-bold mb-0">{{ study_hours }}</h2>
+            <div class="mt-2 small opacity-50">Active Focus Time</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-glass" style="border-left: 3px solid #f59e0b;">
+            <i class="bi bi-fire stat-icon text-warning"></i>
+            <h6 class="text-secondary small text-uppercase fw-bold">Current Streak</h6>
+            <h2 class="fw-bold mb-0">{{ current_streak }} Days</h2>
+            <div class="mt-2 small opacity-50">Keep it going</div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-glass">
+            <i class="bi bi-exclamation-octagon stat-icon text-danger"></i>
+            <h6 class="text-secondary small text-uppercase fw-bold">Pending Tasks</h6>
+            <h2 class="fw-bold mb-0">{{ pending_tasks }}</h2>
+            <div class="mt-2 small opacity-50">Requires Attention</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Chart Section -->
+    <div class="col-lg-8">
+        <div class="app-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-0">Study Progress</h5>
+                    <small class="text-secondary">Activity logs (minutes per session)</small>
+                </div>
+                <i class="bi bi-graph-up-arrow text-primary"></i>
+            </div>
+            <div class="chart-container">
+                <canvas id="studyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="app-card h-100 action-card">
+            <h5 class="fw-bold mb-4">Quick Deploy</h5>
+
+            <div class="d-grid gap-3">
+                <a href="{% url 'task_list' %}" class="btn-upgrade text-center text-decoration-none">
+                    <i class="bi bi-check2-circle me-2"></i> Manage Tasks
+                </a>
+
+                <a href="{% url 'pomodoro' %}" class="btn-outline-custom text-center text-decoration-none py-2">
+                    <i class="bi bi-clock-history me-2"></i> Focus Session
+                </a>
+
+                <a href="{% url 'note_list' %}" class="btn-outline-custom text-center text-decoration-none py-2">
+                    <i class="bi bi-journal-text me-2"></i> Open Notes
+                </a>
+            </div>
+
+            <div class="mt-5 p-3 rounded-4 bg-dark bg-opacity-25 border border-secondary border-opacity-10">
+                <p class="small text-secondary mb-0">
+                    <i class="bi bi-lightbulb text-warning me-2"></i>
+                    <strong>Optimization Tip:</strong> Complete 1 focus session daily to lock in your streak.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctx = document.getElementById('studyChart').getContext('2d');
+
+    // Create a beautiful gradient for the chart line
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+    gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels| safe }},
+        datasets: [{
+            label: 'Minutes',
+            data: {{ chart_data| safe }},
+        borderColor: '#38bdf8',
+        backgroundColor: gradient,
+        borderWidth: 4,
+        pointBackgroundColor: '#38bdf8',
+        pointBorderColor: 'rgba(255,255,255,0.2)',
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        fill: true,
+        tension: 0.4
+            }]
+        },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#64748b' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#64748b' }
+            }
+        }
+    }
+    });
+</script>
+{% endblock %}

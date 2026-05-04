@@ -1,0 +1,248 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .timer-display-wrap {
+        position: relative;
+        width: 320px;
+        height: 320px;
+        margin: 0 auto 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.4);
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 0 40px rgba(56, 189, 248, 0.1);
+        transition: all 0.5s ease;
+    }
+
+    /* Pulsing effect when timer is active */
+    .timer-active {
+        border-color: var(--accent-glow);
+        box-shadow: 0 0 60px rgba(56, 189, 248, 0.2);
+        animation: pulse-border 2s infinite;
+    }
+
+    @keyframes pulse-border {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.02);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    #timer {
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 5rem;
+        font-weight: 800;
+        letter-spacing: -2px;
+        color: #fff;
+        line-height: 1;
+        margin-bottom: 0;
+    }
+
+    .preset-btn {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        color: var(--text-dim);
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+        background: rgba(56, 189, 248, 0.1);
+        border-color: var(--accent-glow);
+        color: var(--accent-glow);
+    }
+
+    .timer-control-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .timer-control-btn:hover {
+        transform: scale(1.15);
+    }
+
+    .input-glass {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--glass-border);
+        color: #fff;
+        border-radius: 12px;
+        text-align: center;
+    }
+</style>
+
+<div class="fade-in">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-1">Focus Terminal</h2>
+        <p class="text-secondary small text-uppercase letter-spacing-1">Optimize session parameters for maximum
+            retention</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="app-card text-center p-5">
+
+                <!-- Main Timer Circle -->
+                <div class="timer-display-wrap" id="timerWrapper">
+                    <span class="text-secondary small text-uppercase mb-2" id="modeText"
+                        style="letter-spacing: 2px;">Pomodoro Focus</span>
+                    <h1 id="timer">25:00</h1>
+                    <div class="mt-3 opacity-50 small"><i class="bi bi-cpu"></i> System Active</div>
+                </div>
+
+                <!-- Custom Input Row -->
+                <div class="row justify-content-center g-2 mb-5">
+                    <div class="col-md-4">
+                        <input type="number" id="customMinutes" class="form-control form-control-lg input-glass"
+                            placeholder="Set Minutes" min="1">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn-upgrade w-100 h-100" onclick="setCustomTime()">Apply</button>
+                    </div>
+                </div>
+
+                <!-- Primary Controls -->
+                <div class="mb-5 d-flex justify-content-center gap-4">
+                    <button class="timer-control-btn btn-upgrade" onclick="startTimer()" title="Start Session">
+                        <i class="bi bi-play-fill"></i>
+                    </button>
+                    <button class="timer-control-btn btn-outline-custom" onclick="pauseTimer()" title="Pause Session">
+                        <i class="bi bi-pause-fill"></i>
+                    </button>
+                    <button class="timer-control-btn btn-outline-danger"
+                        style="border-color: rgba(239, 68, 68, 0.2); color: #ef4444;" onclick="resetTimer()"
+                        title="Reset Session">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+
+                <!-- Preset Grid -->
+                <div
+                    class="d-flex flex-wrap justify-content-center gap-2 pt-4 border-top border-secondary border-opacity-10">
+                    <button class="preset-btn active" onclick="setPreset(25, 'Pomodoro', this)">25m Focus</button>
+                    <button class="preset-btn" onclick="setPreset(45, 'Deep Study', this)">45m Deep Study</button>
+                    <button class="preset-btn" onclick="setPreset(5, 'Short Break', this)">5m Break</button>
+                    <button class="preset-btn" onclick="setPreset(10, 'Long Break', this)">10m Break</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let time = 1500;
+    let timerInterval = null;
+    let selectedDuration = 25;
+    let sessionType = "Pomodoro";
+
+    const timerDisplay = document.getElementById("timer");
+    const timerWrapper = document.getElementById("timerWrapper");
+
+    function updateDisplay() {
+        let minutes = Math.floor(time / 60);
+        let seconds = time % 60;
+        timerDisplay.innerText =
+            String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+
+        // Update browser tab title too
+        document.title = timerDisplay.innerText + " | Focus";
+    }
+
+    function saveStudySession() {
+        let formData = new FormData();
+        formData.append("duration", selectedDuration);
+        formData.append("session_type", sessionType);
+
+        fetch("{% url 'save_session' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    // Visual notification instead of alert
+                    timerWrapper.classList.remove('timer-active');
+                    alert(sessionType + " Complete. Metrics Uploaded.");
+                }
+            });
+    }
+
+    function startTimer() {
+        if (timerInterval) return;
+        timerWrapper.classList.add('timer-active');
+        timerInterval = setInterval(() => {
+            if (time > 0) {
+                time--;
+                updateDisplay();
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                saveStudySession();
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerWrapper.classList.remove('timer-active');
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        time = selectedDuration * 60;
+        updateDisplay();
+    }
+
+    function setPreset(minutes, type, element) {
+        // Handle Active UI state
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+
+        pauseTimer();
+        selectedDuration = minutes;
+        sessionType = type;
+        time = minutes * 60;
+
+        document.getElementById("modeText").innerText = type + " Session";
+        updateDisplay();
+    }
+
+    function setCustomTime() {
+        let minutes = document.getElementById("customMinutes").value;
+        if (minutes <= 0 || minutes === "") return;
+
+        pauseTimer();
+        selectedDuration = parseInt(minutes);
+        sessionType = "Custom Study";
+        time = selectedDuration * 60;
+
+        document.getElementById("modeText").innerText = "Custom Session";
+        updateDisplay();
+    }
+
+    updateDisplay();
+</script>
+{% endblock %}

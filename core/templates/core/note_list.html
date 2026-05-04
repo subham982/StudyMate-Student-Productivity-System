@@ -1,0 +1,132 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .note-card {
+        background: var(--glass-card);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .note-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent-glow), var(--accent-purple));
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .note-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(56, 189, 248, 0.3);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .note-card:hover::before {
+        opacity: 1;
+    }
+
+    .subject-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--accent-glow);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+
+    .note-excerpt {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+    }
+
+    .action-icon-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-edit-note { background: rgba(129, 140, 248, 0.1); color: var(--accent-purple); }
+    .btn-edit-note:hover { background: var(--accent-purple); color: white; }
+
+    .btn-delete-note { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .btn-delete-note:hover { background: #ef4444; color: white; }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-5">
+    <div>
+        <h2 class="fw-bold mb-1">Knowledge Base</h2>
+        <p class="text-secondary small">Stored study modules and documentation.</p>
+    </div>
+
+    <a href="{% url 'add_note' %}" class="btn-upgrade text-decoration-none">
+        <i class="bi bi-plus-lg me-1"></i> New Entry
+    </a>
+</div>
+
+<div class="row g-4">
+    {% if notes %}
+        {% for note in notes %}
+        <div class="col-md-4">
+            <div class="note-card h-100">
+                <div>
+                    <span class="subject-badge">{{ note.subject }}</span>
+                    <h5 class="fw-bold mb-3 text-white">{{ note.title }}</h5>
+                    <p class="note-excerpt">
+                        {{ note.content|truncatewords:20 }}
+                    </p>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-secondary border-opacity-10">
+                    <small class="text-secondary" style="font-size: 0.75rem;">
+                        <i class="bi bi-calendar3 me-1"></i> {{ note.created_at|date:"d M Y" }}
+                    </small>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'edit_note' note.id %}" class="action-icon-btn btn-edit-note" title="Edit Note">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'delete_note' note.id %}" class="action-icon-btn btn-delete-note" title="Delete Note">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="app-card text-center py-5 border-dashed">
+                <i class="bi bi-journal-x fs-1 text-secondary opacity-25 mb-3 d-block"></i>
+                <h5 class="text-secondary">Archive Empty</h5>
+                <p class="small text-muted mb-4">No documentation found in the current directory.</p>
+                <a href="{% url 'add_note' %}" class="btn-outline-custom text-decoration-none">
+                    Initialize First Note
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
