@@ -2,7 +2,6 @@
 
 {% block content %}
 <style>
-    /* Dashboard specific refinements */
     .stat-card-glass {
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -35,16 +34,88 @@
         height: 300px;
         width: 100%;
     }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+
+    .calendar-btn {
+        border: 1px solid var(--glass-border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-main);
+        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        font-size: 22px;
+        line-height: 1;
+        transition: 0.25s ease;
+    }
+
+    .calendar-btn:hover {
+        background: linear-gradient(135deg, var(--accent-glow), var(--accent-purple));
+        color: white;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+    }
+
+    .calendar-weekdays span {
+        text-align: center;
+        font-size: 0.72rem;
+        color: var(--text-dim) !important;
+        font-weight: 700;
+    }
+
+    .calendar-day {
+        text-align: center;
+        padding: 8px 0;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-main);
+        border: 1px solid transparent;
+    }
+
+    .calendar-day.today {
+        background: linear-gradient(135deg, var(--accent-glow), var(--accent-purple));
+        color: white !important;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .calendar-day.empty {
+        background: transparent;
+    }
+
+    @media (max-width: 576px) {
+        .chart-container {
+            height: 250px;
+        }
+
+        .calendar-day {
+            font-size: 0.75rem;
+            padding: 7px 0;
+        }
+    }
 </style>
 
 <div class="mb-5">
     <h2 class="fw-bold" style="letter-spacing: -1px;">
-        Welcome back, <span style="color: var(--accent-glow);">{{ user.first_name|default:user.username }}</span> 👋
+        Welcome back,
+        <span style="color: var(--accent-glow);">
+            {{ user.first_name|default:user.username }}
+        </span> 👋
     </h2>
     <p class="text-secondary">Systems online. Here is your current learning progress.</p>
 </div>
 
-<!-- Stats Grid -->
 <div class="row g-4 mb-5">
     <div class="col-md-3">
         <div class="stat-card-glass">
@@ -84,7 +155,6 @@
 </div>
 
 <div class="row g-4">
-    <!-- Chart Section -->
     <div class="col-lg-8">
         <div class="app-card">
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -94,15 +164,15 @@
                 </div>
                 <i class="bi bi-graph-up-arrow text-primary"></i>
             </div>
+
             <div class="chart-container">
                 <canvas id="studyChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Quick Actions -->
     <div class="col-lg-4">
-        <div class="app-card h-100 action-card">
+        <div class="app-card action-card mb-4">
             <h5 class="fw-bold mb-4">Quick Deploy</h5>
 
             <div class="d-grid gap-3">
@@ -119,12 +189,34 @@
                 </a>
             </div>
 
-            <div class="mt-5 p-3 rounded-4 bg-dark bg-opacity-25 border border-secondary border-opacity-10">
+            <div class="mt-4 p-3 rounded-4 bg-dark bg-opacity-25 border border-secondary border-opacity-10">
                 <p class="small text-secondary mb-0">
                     <i class="bi bi-lightbulb text-warning me-2"></i>
-                    <strong>Optimization Tip:</strong> Complete 1 focus session daily to lock in your streak.
+                    <strong>Tip:</strong> Complete 1 focus session daily to maintain your streak.
                 </p>
             </div>
+        </div>
+
+        <div class="app-card">
+            <h5 class="fw-bold mb-3">📅 Calendar</h5>
+
+            <div class="calendar-header">
+                <button onclick="prevMonth()" class="calendar-btn">‹</button>
+                <h6 id="monthYear" class="mb-0 fw-bold"></h6>
+                <button onclick="nextMonth()" class="calendar-btn">›</button>
+            </div>
+
+            <div class="calendar-weekdays">
+                <span>Sun</span>
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+            </div>
+
+            <div id="calendarDays" class="calendar-days mt-2"></div>
         </div>
     </div>
 </div>
@@ -134,7 +226,6 @@
 <script>
     const ctx = document.getElementById('studyChart').getContext('2d');
 
-    // Create a beautiful gradient for the chart line
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
     gradient.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
     gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
@@ -175,5 +266,57 @@
         }
     }
     });
+
+    let currentDate = new Date();
+
+    function renderCalendar() {
+        const monthYear = document.getElementById("monthYear");
+        const calendarDays = document.getElementById("calendarDays");
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        const today = new Date();
+
+        const monthNames = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        ];
+
+        monthYear.innerText = `${monthNames[month]} ${year}`;
+        calendarDays.innerHTML = "";
+
+        for (let i = 0; i < firstDay; i++) {
+            calendarDays.innerHTML += `<div class="calendar-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= lastDate; day++) {
+            const isToday =
+                day === today.getDate() &&
+                month === today.getMonth() &&
+                year === today.getFullYear();
+
+            calendarDays.innerHTML += `
+                <div class="calendar-day ${isToday ? 'today' : ''}">
+                    ${day}
+                </div>
+            `;
+        }
+    }
+
+    function prevMonth() {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    }
+
+    function nextMonth() {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    }
+
+    renderCalendar();
 </script>
 {% endblock %}
